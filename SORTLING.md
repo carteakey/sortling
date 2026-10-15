@@ -78,8 +78,8 @@ EOF
 
 - `default`: `docs/<personal|medical|legal|finance|work|travel|learning>`,
   `screenshots/<code|chats|reading|apps|social|shopping|maps|media|other>`,
-  `photos/<people|places|food|pets|events|other>`, `memes/`.
-- `photos`: for camera rolls and chat-app dumps. `photos/<category>`, `memes/`,
+  `photos/<people|places|food|pets|events|other>`, `memes/`, `art/`.
+- `photos`: for camera rolls and chat-app dumps. `photos/<category>`, `memes/`, `art/`,
   `screenshots/`, `docs/`. Fewer questions, so faster.
 
 ## Reading the JSON

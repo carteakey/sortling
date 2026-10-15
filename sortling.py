@@ -70,8 +70,9 @@ DOCS_FOLDER = "docs"
 LEARNING_ARCHIVE_FOLDER = "docs/learning/archive"
 PHOTOS_FOLDER = "photos"
 MEMES_FOLDER = "memes"
+ART_FOLDER = "art"
 FILES_FOLDER = "files"
-DEFAULT_PROFILE_ROOTS: Tuple[str, ...] = (DOCS_FOLDER, "screenshots", PHOTOS_FOLDER, MEMES_FOLDER, FILES_FOLDER)
+DEFAULT_PROFILE_ROOTS: Tuple[str, ...] = (DOCS_FOLDER, "screenshots", PHOTOS_FOLDER, MEMES_FOLDER, ART_FOLDER, FILES_FOLDER)
 NONE_OPTION = "none"
 
 # Built-in profiles as plain JSON data: the questions the model is asked, their options and the
@@ -80,7 +81,7 @@ NONE_OPTION = "none"
 # Routing stays in code: the option names it relies on can be reworded but not removed.
 BUILTIN_PROFILE_SPECS: Dict[str, dict] = {
     "default": {
-        "description": "docs/<category>, screenshots/<topic>, photos/<category>, memes/",
+        "description": "docs/<category>, screenshots/<topic>, photos/<category>, memes/, art/",
         "thresholds": {
             # below this, the image kind or document category is unsure: _review
             "min_confidence": 0.6,
@@ -106,6 +107,11 @@ BUILTIN_PROFILE_SPECS: Dict[str, dict] = {
                     "meme": (
                         "a meme, joke or reaction image, good morning or festival wishes card, "
                         "motivational or religious quote image, or other picture made to amuse or greet (not a chart)"
+                    ),
+                    # without this, illustrations and design assets fall into screenshots/apps (F26)
+                    "art": (
+                        "an illustration, drawing, painting, pixel art, sprite or character sheet, wallpaper, "
+                        "logo or design asset, made to look at (not a joke, quote card, chart or screenshot)"
                     ),
                     "document": (
                         "a scan or photo of a paper document, a screenshot of a record such as a receipt, "
@@ -219,7 +225,7 @@ BUILTIN_PROFILE_SPECS: Dict[str, dict] = {
     # the lean profile for camera rolls: 3 questions per image, documents are not sub-sorted
     "photos": {
         "extends": "default",
-        "description": "camera rolls and WhatsApp dumps: photos/<category>, memes/, screenshots/, docs/",
+        "description": "camera rolls and WhatsApp dumps: photos/<category>, memes/, art/, screenshots/, docs/",
         # leaves archives, installers and other files where they are
         "files": None,
     },
@@ -231,7 +237,7 @@ LAYOUT_QUESTIONS: Dict[str, Tuple[str, ...]] = {
 }
 # options the routing code depends on
 REQUIRED_OPTIONS: Dict[str, Tuple[str, ...]] = {
-    "kind": ("screenshot", "photo", "meme", "document"),
+    "kind": ("screenshot", "photo", "meme", "art", "document"),
     "category": ("unknown",),
     "topic": ("other",),
     "photo": ("other",),
@@ -1028,7 +1034,7 @@ class Profile:
         if self.layout == "default":
             return DEFAULT_PROFILE_ROOTS
         if self.layout == "photos":
-            return (PHOTOS_FOLDER, MEMES_FOLDER, "screenshots", DOCS_FOLDER)
+            return (PHOTOS_FOLDER, MEMES_FOLDER, ART_FOLDER, "screenshots", DOCS_FOLDER)
         return tuple(dict.fromkeys([*self.folders, *self.extensions.values()]))
 
     def question(self, qid: str) -> dict:
@@ -1314,6 +1320,8 @@ def route(profile: Profile, answers: dict, th: Thresholds) -> Routed:
             return Routed("unknown", "review", REVIEW_FOLDER, kind_p, reason + " | kind-unsure->review", True)
         if image_kind == "meme":
             return Routed("meme", "keep", MEMES_FOLDER, kind_p, reason, junkish)
+        if image_kind == "art":
+            return Routed("art", "keep", ART_FOLDER, kind_p, reason, junkish)
         if image_kind == "photo":
             unusable_p = to_float_0_1(answers["unusable"].get("noul")) if "unusable" in answers else 0.0
             if "unusable" in answers:

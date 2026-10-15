@@ -80,6 +80,7 @@ docs/          personal/ medical/ legal/ finance/ work/ travel/ learning/ (+ lea
 screenshots/   code/ chats/ reading/ apps/ social/ shopping/ maps/ media/ other/
 photos/        people/ places/ food/ pets/ events/ other/
 memes/         memes, forwards, good-morning and festival cards, quote images
+art/           illustrations, drawings, pixel art, wallpapers, design assets
 files/         archives/ installers/ audio/ video/ ebooks/ fonts/ code/ data/ documents/ 3d/ torrents/ links/
 _review/       uncertain documents only, where misfiling matters
 _delete/       junk (only at junk probability >= 0.85)
@@ -112,7 +113,7 @@ _sortling/     manifests (CSV + JSON) for every run
 ### `photos`
 
 For camera rolls and chat-app dumps (the old unforwarder job): `photos/<category>`,
-`memes/`, `screenshots/`, `docs/` (not sub-sorted). It only sorts pictures and PDFs and leaves other files alone. It asks 3 questions per image instead
+`memes/`, `art/`, `screenshots/`, `docs/` (not sub-sorted). It only sorts pictures and PDFs and leaves other files alone. It asks 3 questions per image instead
 of 5, so it's faster.
 
 ### Your own
