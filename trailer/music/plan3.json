@@ -1,0 +1,55 @@
+{
+ "_": "The score's shape, locked to the storyboard (direction.md). 120 BPM: a beat is 0.5 s, a bar 2 s. ElevenLabs music_v2_5 enforces chunk durations.",
+ "model_id": "music_v2_5",
+ "global": [
+  "chiptune",
+  "8-bit",
+  "NES-style square-wave lead",
+  "triangle-wave bass",
+  "punchy modern drums",
+  "120 BPM",
+  "C major",
+  "cute and whimsical",
+  "bright",
+  "polished, loud, modern mix",
+  "video game trailer",
+  "instrumental"
+ ],
+ "negative": [
+  "vocals",
+  "singing",
+  "choir",
+  "lo-fi hiss",
+  "orchestral strings",
+  "dubstep wobble",
+  "slow tempo",
+  "sad"
+ ],
+ "chunks": [
+  {
+   "at": 0,
+   "dur": 8000,
+   "text": "[Intro] {instrumental: four bars. ticking staccato 8-bit arpeggio, building, a riser and snare roll in the last bar into the drop}"
+  },
+  {
+   "at": 8,
+   "dur": 8000,
+   "text": "[Drop] {instrumental: FULL band slams in on beat one with a crash: punchy kick, crisp snare, bouncy triangle bass, catchy square lead hook}"
+  },
+  {
+   "at": 16,
+   "dur": 6000,
+   "text": "[Groove] {instrumental: groove continues, a little lighter, playful plucked arpeggios answering the lead, steady drums}"
+  },
+  {
+   "at": 22,
+   "dur": 6000,
+   "text": "[Hook] {instrumental: crash on beat one, the lead hook returns bigger with octave doubling, full drums, most energetic part}"
+  },
+  {
+   "at": 28,
+   "dur": 5000,
+   "text": "[Ending] {instrumental: one huge final C major chord hit with a crash on beat one, then it rings out and decays to silence, no drums}"
+  }
+ ]
+}

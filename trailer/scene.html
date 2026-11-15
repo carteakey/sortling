@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sortling trailer</title>
+<style>
+@font-face { font-family: "Fredoka"; src: url(fonts/fredoka.woff2) format("woff2"); font-weight: 300 700; font-display: block; }
+@font-face { font-family: "Silkscreen"; src: url(fonts/silkscreen-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Silkscreen"; src: url(fonts/silkscreen-700.woff2) format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Pixelify Sans"; src: url(fonts/pixelify.woff2) format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrainsmono.woff2) format("woff2"); font-weight: 100 800; font-display: block; }
+:root {
+  --ink: #17152b; --ink2: #221f3d; --ink3: #0e0d1c; --line: #34305c; --shadow: #0a0914;
+  --cream: #f6ecd6; --mute: #a9a3c9; --mutec: #6b6488; --dim: #4b4672;
+  --gold: #f6c445; --cyan: #72d6e3; --white37: #d9d5ea;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; overflow: hidden; }
+#wrap { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage { position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+  font-family: "Fredoka", sans-serif; -webkit-font-smoothing: antialiased; }
+.scene { position: absolute; inset: 0; display: none; }
+.abs { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; }
+.dots { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Crect x='22' y='22' width='4' height='4' fill='%23ffffff' fill-opacity='0.045'/%3E%3C/svg%3E"); }
+.cream { background: var(--cream); color: var(--ink); }
+.big { font-weight: 600; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.kick { font-family: "Silkscreen"; font-size: 26px; letter-spacing: 0.12em; color: var(--mute); text-transform: uppercase; white-space: nowrap; }
+.mono { font-family: "JetBrains Mono", monospace; font-weight: 500; }
+.mask { overflow: hidden; display: block; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+.mask > span { display: inline-block; will-change: transform; }
+img { display: block; user-select: none; }
+.pose { image-rendering: auto; }
+
+/* file tiles */
+.tile { width: 132px; height: 150px; display: flex; flex-direction: column; align-items: center; }
+.tile .lab { margin-top: 6px; max-width: 132px; font: 500 15px/1.25 "JetBrains Mono", monospace; color: var(--cream);
+  background: var(--ink2); border-radius: 6px; padding: 2px 6px; text-align: center; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
+.folder { width: 144px; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 100%; }
+.folder .lab { margin-top: 10px; font: 500 26px "JetBrains Mono", monospace; color: var(--cream); white-space: nowrap; }
+.badge { position: absolute; right: -26px; top: -14px; min-width: 64px; padding: 4px 12px; border-radius: 999px; background: var(--gold);
+  color: var(--ink); font: 600 30px/1 "Fredoka"; text-align: center; box-shadow: 0 5px 0 #b8892a; }
+
+/* terminal */
+#term { width: 1120px; transform-origin: 40% 50%; height: 860px; background: var(--ink3); border: 2px solid var(--line);
+  border-radius: 18px; box-shadow: 0 12px 0 var(--shadow); overflow: hidden; }
+#term .bar { height: 54px; border-bottom: 2px solid var(--line); display: flex; align-items: center; padding: 0 26px;
+  font: 400 20px "Silkscreen"; letter-spacing: 0.1em; color: var(--mute); text-transform: lowercase; gap: 14px; }
+#term .bar i { width: 14px; height: 14px; background: var(--gold); display: inline-block; }
+#term .body { position: absolute; left: 30px; right: 30px; top: 80px; bottom: 26px; overflow: hidden; }
+#term .lines { position: absolute; left: 0; right: 0; top: 0; font-family: "JetBrains Mono", monospace; font-weight: 500; color: #e9e4f5; white-space: pre; }
+.ln { display: block; height: var(--lh); line-height: var(--lh); }
+.b { font-weight: 700; color: #fbf7ff; }
+.c { color: var(--cyan); }
+.cb { color: var(--cyan); font-weight: 700; }
+.d { color: #7d789c; }
+.y { color: #f2d36b; }
+.w { color: var(--white37); }
+.p { color: var(--gold); }
+.w1, .w2 { display: inline-block; text-align: center; font-family: "Apple Symbols", "Menlo", sans-serif; }
+.w1 { width: 1ch; } .w2 { width: 2ch; font-family: "Apple Color Emoji"; font-size: 0.86em; }
+.cur { display: inline-block; width: 1ch; height: 1.1em; vertical-align: -0.18em; background: var(--cream); }
+.hl { background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 92% / var(--hl, 0%) 3px; }
+.faceblk { position: relative; display: block; }
+.faceblk img { position: absolute; }
+.faceblk .side { position: absolute; white-space: pre; }
+
+/* cards */
+.card { width: 380px; height: 380px; background: var(--cream); padding: 12px; border-radius: 6px; box-shadow: 0 12px 0 var(--shadow); }
+.card img { width: 356px; height: 356px; border-radius: 2px; }
+.meme { position: absolute; left: 12px; right: 12px; text-align: center; font: 700 34px/1.05 "Fredoka"; color: #fff; letter-spacing: 0.01em;
+  -webkit-text-stroke: 7px #111; paint-order: stroke fill; text-transform: uppercase; }
+.invoice { position: absolute; width: 300px; height: 360px; background: #fffaf0; border: 3px solid #2a1a14; border-radius: 4px; padding: 26px 26px; color: #2a1a14; }
+.invoice h4 { margin: 0 0 18px; font: 600 34px "Fredoka"; letter-spacing: 0.02em; }
+.invoice .r { height: 12px; background: #d8cfbe; border-radius: 2px; margin: 12px 0; }
+.invoice .t { position: absolute; left: 26px; right: 26px; bottom: 26px; font: 600 28px "Fredoka"; display: flex; justify-content: space-between; border-top: 3px solid #2a1a14; padding-top: 10px; }
+
+.mode { width: 520px; height: 340px; background: var(--ink2); border: 3px solid var(--line); border-radius: 22px; box-shadow: 0 12px 0 var(--shadow); padding: 40px 42px; }
+.mode .e { font-family: "Apple Color Emoji"; font-size: 84px; line-height: 1; height: 96px; }
+.mode .t { margin-top: 30px; font: 600 64px/1 "Fredoka"; letter-spacing: -0.02em; }
+.mode .s { margin-top: 22px; font: 500 30px/1.4 "JetBrains Mono"; color: var(--mute); }
+.pill { background: var(--ink); color: var(--cream); border-radius: 16px; padding: 22px 26px; font: 500 18px/1.7 "JetBrains Mono"; box-shadow: 0 8px 0 #cbbf9f; white-space: pre; }
+#dissolve { position: absolute; inset: 0; pointer-events: none; }
+
+/* preview controls (not in capture) */
+#ctl { position: fixed; left: 0; right: 0; bottom: 0; height: 44px; background: #111; color: #ccc; display: flex; align-items: center; gap: 12px; padding: 0 12px; font: 13px system-ui; z-index: 9; }
+#ctl input[type=range] { flex: 1; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"></div></div>
+<script>
+"use strict";
+const W = 1920, H = 1080, FPS = 60, TOTAL = 34.0;
+const CAPTURE = new URLSearchParams(location.search).has("capture");
+// variants: "" (the cut), "wake" (the wizard naps while the pile grows, a file bonks it awake at 2.0)
+const VARIANT = new URLSearchParams(location.search).get("v") || "";
+const WAKE = VARIANT === "wake";
+const A = "/assets/";   // sortling's own art, unedited (build.mjs serves the sortling checkout at the root)
+
+// ---------- maths ----------
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t, dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6) break; if (Math.abs(d) < 1e-6) break; t -= e / d; }
+    let lo = 0, hi = 1; t = Math.min(1, Math.max(0, t));
+    for (let i = 0; i < 20 && Math.abs(sx(t) - x) > 1e-6; i++) { if (sx(t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+    return sy(t);
+  };
+}
+const E = { expoOut: bezier(0.16, 1, 0.3, 1), quintOut: bezier(0.22, 1, 0.36, 1), quartIO: bezier(0.76, 0, 0.24, 1),
+            expoIn: bezier(0.7, 0, 0.84, 0), cubicIO: bezier(0.65, 0, 0.35, 1), sineIO: bezier(0.37, 0, 0.63, 1) };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, u) => a + (b - a) * u;
+// closed-form spring step response 0 -> 1 (damping ratio z, natural frequency w rad/s)
+function spring(t, z = 0.55, w = 18) {
+  if (t <= 0) return 0;
+  if (z >= 1) return 1 - Math.exp(-w * t) * (1 + w * t);
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+}
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const fmt = (n) => n.toLocaleString("en-US");
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// ---------- dom ----------
+const stage = document.getElementById("stage");
+function el(tag, cls, parent, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (parent || stage).appendChild(e); return e; }
+function put(e, o) {
+  const x = o.x ?? 0, y = o.y ?? 0, s = o.s ?? 1, sx = o.sx ?? s, sy = o.sy ?? s, r = o.r ?? 0;
+  e.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+  e.style.opacity = (o.o ?? 1).toFixed(3);
+}
+function img(src, cls, parent, w) { const i = el("img", cls, parent); i.src = src; if (w) i.style.width = w + "px"; return i; }
+function maskLines(parent, lines, cls) {   // one overflow-hidden box per line, the text inside slides up into view
+  return lines.map((t) => { const m = el("span", "mask " + (cls || ""), parent); const s = el("span", "", m, t); return s; });
+}
+function revealLines(spans, t, t0, stagger = 0.06, dur = 0.42) {
+  spans.forEach((s, i) => { const u = E.quintOut(prog(t, t0 + i * stagger, t0 + i * stagger + dur)); s.style.transform = `translateY(${((1 - u) * 110).toFixed(1)}%)`; });
+}
+function wipe(e, t, t0, dur = 0.4) { const u = E.expoOut(prog(t, t0, t0 + dur)); e.style.clipPath = `inset(-20% ${((1 - u) * 100).toFixed(2)}% -20% 0)`; }
+
+// ---------- pixel icons ----------
+const OUT = "#2a1a14";
+const KIND = { red: ["#e0473c", "#a8302a"], blue: ["#2f74d0", "#22549a"], green: ["#58a83e", "#3e7c2b"], yellow: ["#f2b630", "#c18a1a"], grey: ["#8b8fa3", "#626678"] };
+function pixSVG(rows, pal, px) {
+  const h = rows.length, w = Math.max(...rows.map((r) => r.length)); let rects = "";
+  rows.forEach((r, y) => { let x = 0; while (x < r.length) { const c = r[x]; if (!pal[c]) { x++; continue; } let x2 = x; while (x2 < r.length && r[x2] === c) x2++;
+    rects += `<rect x="${x}" y="${y}" width="${x2 - x}" height="1.02" fill="${pal[c]}"/>`; x = x2; } });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * px}" height="${h * px}" shape-rendering="crispEdges" style="display:block">${rects}</svg>`;
+}
+const TILE = [".OOOOOOOOOO.", "OBBBBBBBBBBO", "OBBBBBBBBBBO", "OBBBBBBBBBBO", "OBBBBBBBBBBO", "OBBBBBBBBBBO", "OBBBBBBBBBBO", "OBBBBBBBBBBO", "OBBBBBBBBBBO", "ODDDDDDDDDDO", "ODDDDDDDDDDO", ".OOOOOOOOOO."];
+const GLYPH = {
+  doc:   ["...WWWWW....", "...WWWWWW...", "...WLLLLW...", "...WWWWWW...", "...WLLLLW...", "...WWWWWW...", "...WLLWWW..."],
+  image: ["........SS..", "........SS..", "............", ".....W......", "....WWW.....", "...WWWWW.W..", "..WWWWWWWWW."],
+  leaf:  [".......WW...", "......WWW...", ".....WWWW...", "....WWWW....", "...WWWW.....", "...WW.......", "..W........."],
+  smile: ["............", "...W....W...", "...W....W...", "............", "..W......W..", "...WWWWWW...", "............"],
+  box:   ["....WWWW....", "...W.WW.W...", "..WWWWWWWW..", "..W..WW..W..", "..W..WW..W..", "..W..WW..W..", "..WWWWWWWW.."],
+  play:  ["............", "....W.......", "....WWW.....", "....WWWWW...", "....WWW.....", "....W.......", "............"],
+};
+function tileSVG(color, glyph, px = 6) {
+  const g = GLYPH[glyph], rows = TILE.map((r, y) => (y >= 2 && y <= 8 ? [...r].map((c, x) => (g[y - 2][x] !== "." ? g[y - 2][x] : c)).join("") : r));
+  return pixSVG(rows, { O: OUT, B: KIND[color][0], D: KIND[color][1], W: "#fdf8ec", L: "#c9c3d8", S: "#f6c445" }, px);
+}
+const FOLDER = [".OOOOOO.........", "OTTTTTTO........", "OTTTTTTTOOOOOOO.", "OTTTTTTTTTTTTTTO", "OOOOOOOOOOOOOOOO", "OBBBBBBBBBBBBBBO", "OBBBBBBBBBBBBBBO", "OBBBBBBBBBBBBBBO",
+                "OBBBBBBBBBBBBBBO", "OBBBBBBBBBBBBBBO", "OBBBBBBBBBBBBBBO", "ODDDDDDDDDDDDDDO", ".OOOOOOOOOOOOOO."];
+const FGLYPH = { doc: ["WWWWW.", "WLLLWW", "WWWWWW", "WLLLLW", "WWWWWW"], image: ["....SS", "..W.SS", ".WWW..", "WWWWW.", "WWWWWW"],
+                 leaf: ["...WWW", "..WWWW", ".WWWW.", "WWW...", "W....."], smile: [".W..W.", ".W..W.", "......", "W....W", ".WWWW."], box: ["WWWWWW", "W.WW.W", "WWWWWW", "W.WW.W", "WWWWWW"] };
+function folderSVG(color, glyph, px = 9) {
+  const g = FGLYPH[glyph], rows = FOLDER.map((r, y) => (y >= 6 && y <= 10 ? [...r].map((c, x) => (x >= 5 && x <= 10 && g[y - 6][x - 5] !== "." ? g[y - 6][x - 5] : c)).join("") : r));
+  return pixSVG(rows, { O: OUT, T: KIND[color][1], B: KIND[color][0], D: KIND[color][1], W: "#fdf8ec", L: "#c9c3d8", S: "#f6c445" }, px);
+}
+const SPARK = ["...W...", "...W...", "..WWW..", "WWWWWWW", "..WWW..", "...W...", "...W..."];
+const sparkSVG = (c, px = 5) => pixSVG(SPARK, { W: c }, px);
+const STAR = ["....W....", "....W....", "...WWW...", "WWWWWWWWW", ".WWWWWWW.", "..WWWWW..", "..WW.WW..", ".WW...WW.", "WW.....WW"];
+
+// ---------- sound events (the mixer reads these) ----------
+const SFX = [];
+const sfx = (t, type, o = {}) => SFX.push({ t: +t.toFixed(4), type, ...o });
+
+// ---------- shared ----------
+const dissolve = el("canvas", "", stage); dissolve.id = "dissolve"; dissolve.width = W; dissolve.height = H; dissolve.style.zIndex = 50;
+const dctx = dissolve.getContext("2d");
+const BAYER = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21];
+function drawDissolve(p, color) {
+  dctx.clearRect(0, 0, W, H); if (p <= 0) return; dctx.fillStyle = color; const B = 24;
+  for (let j = 0; j < H / B; j++) for (let i = 0; i < W / B; i++) {
+    const th = ((BAYER[(j % 8) * 8 + (i % 8)] + 0.5) / 64) * 0.65 + (i / (W / B)) * 0.35;
+    if (p >= th) dctx.fillRect(i * B, j * B, B, B);
+  }
+}
+const scenes = [];
+function scene(a, b, cls, render) { const root = el("div", "scene " + (cls || ""), stage); scenes.push({ a, b, root, render }); return root; }
+function sparkBurst(parent, n, seed, color2) {
+  const r = rng(seed); return Array.from({ length: n }, (_, i) => {
+    const s = el("div", "abs", parent, sparkSVG(i % 2 ? "#f6c445" : color2 || "#fdf8ec", r() < 0.5 ? 5 : 4)); s.style.zIndex = 60;
+    return { s, a: (i / n) * Math.PI * 2 + r() * 0.5, d: 90 + r() * 110, delay: r() * 0.08 };
+  });
+}
+function drawBurst(parts, t, t0, cx, cy, dur = 0.55) {
+  parts.forEach((p) => { const u = prog(t, t0 + p.delay, t0 + p.delay + dur); if (u <= 0 || u >= 1) { p.s.style.opacity = 0; return; }
+    const d = E.expoOut(u) * p.d; put(p.s, { x: cx + Math.cos(p.a) * d - 17, y: cy + Math.sin(p.a) * d - 17, s: 1 - E.expoIn(u), r: 0 }); });
+}
+const bob = (t, amp = 6) => Math.sin(t * Math.PI) * amp;   // 0.5 Hz ambient, never stops
+
+// =====================================================================================
+// A. the mess, then the magic (0 - 8)
+// =====================================================================================
+const FOLDERS = [
+  { name: "docs/", color: "red", glyph: "doc", total: 212 },
+  { name: "screenshots/", color: "blue", glyph: "image", total: 431 },
+  { name: "photos/", color: "green", glyph: "leaf", total: 274 },
+  { name: "memes/", color: "yellow", glyph: "smile", total: 157 },
+  { name: "files/", color: "grey", glyph: "box", total: 146 },
+];
+const NAMES = {
+  0: ["invoice_0423.pdf", "lease_2026.pdf", "boarding-pass.pdf", "notes.docx", "final_FINAL_v2.docx", "tax_return.pdf", "CV_2026.pdf", "prescription.pdf", "syllabus.pdf", "budget.xlsx", "warranty.pdf", "minutes.docx"],
+  1: ["Screenshot 2026-10-03.png", "Screenshot 2026-09-28.png", "CleanShot 2026-10-11.png", "Screen Shot (2).png", "error.png", "map.png", "cart.png", "thread.png", "figma.png", "diff.png", "slides.png", "recipe.png", "chat.png", "Screenshot 2026-08-14.png", "stack-trace.png", "tweet.png"],
+  2: ["IMG_4021.HEIC", "IMG_3988.jpg", "DSC_0192.jpg", "PXL_20260914.jpg", "IMG_5100.HEIC", "beach.jpg", "cake.jpg", "IMG_0420.jpg", "park.jpg", "dinner.jpg", "IMG_7001.jpg", "hike.HEIC"],
+  3: ["IMG_2219.jpg", "lol.png", "good_morning.jpg", "this_is_fine.jpg", "me_irl.png", "ok.gif", "monday.jpg", "mood.png"],
+  4: ["setup (3).dmg", "node-v24.pkg", "archive.zip", "backup.zip", "song.mp3", "talk.mp4", "font.otf", "book.epub"],
+};
+const TGLYPH = { 0: ["doc"], 1: ["image"], 2: ["leaf", "image"], 3: ["smile"], 4: ["box"] };
+const TCOLOR = { 0: "red", 1: "blue", 2: "green", 3: "yellow", 4: "grey" };
+{
+  const root = scene(0, 8.0, "dots");
+  const R = rng(7);
+  const kick = el("div", "abs kick", root, "~/Downloads"); put(kick, { x: 120, y: 318 });
+  const count = el("div", "abs big", root); count.style.fontSize = "168px"; put(count, { x: 112, y: 362 });
+  const filesLab = el("div", "abs big", root, "files"); filesLab.style.cssText += "font-size:60px;color:var(--mute)"; put(filesLab, { x: 120, y: 548 });
+
+  // tiles: 56 files fall into a pile, quicker and quicker
+  const tiles = [];
+  Object.entries(NAMES).forEach(([k, names]) => names.forEach((n, j) => tiles.push({ f: +k, name: n, glyph: /\.(mp4|mp3)$/.test(n) ? "play" : TGLYPH[k][j % TGLYPH[k].length] })));
+  for (let i = tiles.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
+  const N = tiles.length;
+  tiles.forEach((T, i) => {
+    T.e = el("div", "abs tile", root, tileSVG(TCOLOR[T.f], T.glyph, 6) + `<div class="lab">${esc(T.name)}</div>`);
+    T.land = -0.12 + 3.72 * Math.pow(i / (N - 1), 0.78);   // a few are already down on frame 0
+    const u = R(), v = R();
+    T.x = 720 + u * 1020; T.y = 820 - Math.pow(v, 1.5) * 680; T.r = (R() - 0.5) * 30;
+    T.e.style.zIndex = i < 40 ? 10 + i : 80 + i;
+    if (i % 2 === 0 && T.land > 0.02) sfx(T.land, "tap", { i });
+  });
+  // the flight order interleaves the folders
+  const order = tiles.map((T, i) => i).sort((a, b) => ((a * 37) % N) - ((b * 37) % N));
+  order.forEach((i, k) => { const T = tiles[i]; T.dep = 4.62 + k * (1.95 / (N - 1)); T.arr = T.dep + 0.42; });
+  const perFolder = FOLDERS.map((_, f) => tiles.filter((T) => T.f === f).map((T) => T.arr).sort((a, b) => a - b));
+  tiles.slice().sort((a, b) => a.arr - b.arr).forEach((T, k) => sfx(T.arr, "plink", { n: k, of: N, f: T.f }));
+  [4.7, 5.15, 5.6, 6.05].forEach((t) => sfx(t, "whoosh", { len: 0.45 }));
+
+  const over = img(A + "poses/sortling_overwhelmed.png", "abs pose", root, 720); over.style.zIndex = 50;
+  over.style.transformOrigin = "50% 100%";
+  // the wake variant: asleep on the boxes (0-2 s), z's drifting out of the art's own Zzz, a file lands on the hat at 2.0
+  const SLEEP = { x: 1060, y: 630, w: 700 }, BONK = 2.0;
+  const sleep = WAKE ? img(A + "poses/sortling_sleeping.png", "abs pose", root, SLEEP.w) : null;
+  if (sleep) { sleep.style.zIndex = 50; sleep.style.transformOrigin = "50% 100%"; }
+  const zs = WAKE ? [-0.5, 0, 0.5, 1.0, 1.5].map((s0) => { const z = el("div", "abs", root, "z");
+    z.style.cssText += "font:700 44px/1 Silkscreen;color:#f6c445;-webkit-text-stroke:7px #2a1a14;paint-order:stroke fill;z-index:60"; return { z, s0 }; }) : [];
+  const poof = WAKE ? sparkBurst(root, 14, 5) : [];   // the buried wizard vanishes in a puff at 4.0 and reappears, wand up, on the left
+  const bonkT = WAKE ? tiles.find((T) => T.name === "setup (3).dmg") : null;
+  if (bonkT) {
+    bonkT.bonk = { x: SLEEP.x + 0.8 * SLEEP.w - 66, y: SLEEP.y + 6 };   // the icon's bottom on the hat's top edge (y 700 in the frame, measured)
+    bonkT.land = BONK + 0.5; bonkT.x = 1395; bonkT.y = 548; bonkT.r = -14; bonkT.e.style.zIndex = 200;
+    for (let k = SFX.length - 1; k >= 0; k--) if (SFX[k].type === "tap" && SFX[k].i === tiles.indexOf(bonkT)) SFX.splice(k, 1);
+    sfx(0.1, "snore", {}); sfx(1.1, "snore", {}); sfx(BONK, "bonk", {});
+  }
+  // the battle flash: two flashes, striped bars, a red-eyed close-up and "A wild 1,284 FILES appeared!", the bars back out
+  const BT = { flash: [2.08, 2.18], barsIn: 2.23, show: 2.5, type: [2.66, 3.16], barsBack: 3.7, barsOut: 3.82, end: 4.0 };
+  const MSG = "A wild 1,284 FILES appeared!";
+  let battle = null;
+  if (WAKE) {
+    const b = el("div", "abs", root); b.style.cssText += "width:1920px;height:1080px;z-index:300;pointer-events:none";
+    const scr = el("div", "abs", b); scr.style.cssText += "width:1920px;height:1080px;background:#130f24;overflow:hidden";
+    let poly = "";
+    for (let k = 0; k < 44; k++) { const a0 = (k / 44) * 2 * Math.PI, a1 = a0 + (Math.PI / 44) * (0.3 + 0.12 * ((k * 7) % 5));
+      poly += `<polygon points="0,0 ${(Math.cos(a0) * 2600).toFixed(0)},${(Math.sin(a0) * 2600).toFixed(0)} ${(Math.cos(a1) * 2600).toFixed(0)},${(Math.sin(a1) * 2600).toFixed(0)}" fill="#f6ecd6" fill-opacity="0.12"/>`; }
+    const lines = el("div", "abs", scr, `<svg width="5200" height="5200" viewBox="-2600 -2600 5200 5200" style="display:block">${poly}</svg>`);
+    const head = img("media/head-awake.png", "abs", scr, 820); head.style.transformOrigin = "50% 60%";
+    const ting = el("div", "abs", scr, sparkSVG("#fffaf0", 9));
+    const plate = el("div", "abs", scr, `<div style="display:flex;justify-content:space-between;align-items:baseline"><span>DOWNLOADS</span><span style="font-size:40px">Lv99</span></div>` +
+      `<div style="display:flex;align-items:center;gap:14px;margin-top:16px"><span style="font:400 26px Silkscreen;color:#c18a1a">HP</span>` +
+      `<div style="flex:1;height:22px;border:4px solid #1c1a30;border-radius:11px;background:#1c1a30;overflow:hidden"><div style="height:100%;background:#58c83e"></div></div></div>`);
+    plate.style.cssText += "width:620px;padding:24px 32px;background:#f6ecd6;color:#1c1a30;border:6px solid #1c1a30;border-radius:18px;box-shadow:0 10px 0 #0a0914;font:700 52px/1 'Pixelify Sans'";
+    const box = el("div", "abs", scr); box.style.cssText += "width:1680px;height:196px;background:#fffaf0;border:6px solid #1c1a30;border-radius:22px;" +
+      "box-shadow:inset 0 0 0 8px #fffaf0,inset 0 0 0 12px #8a86a8,0 10px 0 #0a0914;padding:56px 64px;font:700 62px/1 'Pixelify Sans';color:#1c1a30;white-space:pre";
+    const flash = el("div", "abs", b); flash.style.cssText += "width:1920px;height:1080px;background:#fffaf0";
+    const bars = Array.from({ length: 12 }, () => { const d = el("div", "abs", b); d.style.cssText += "width:1920px;height:91px;background:#130f24"; return d; });
+    battle = { scr, lines, head, ting, plate, box, flash, bars };
+    BT.flash.forEach((t) => sfx(t, "flash", {})); sfx(BT.barsIn, "battlerun", {}); sfx(BT.show, "slam", { g: -5 }); sfx(2.75, "ting", {});
+    for (let i = 0; i < MSG.length; i += 2) if (MSG[i] !== " ") sfx(BT.type[0] + (i + 1) * (BT.type[1] - BT.type[0]) / MSG.length, "textblip", { i });
+    sfx(BT.barsBack, "battlerun", { down: 1 }); sfx(BT.flash[0], "duck", { len: BT.barsOut - BT.flash[0] + 0.1, db: -7 });
+  }
+  const wiz = img(A + "poses/sortling_idle.png", "abs pose", root, 560); wiz.style.zIndex = 70; wiz.style.transformOrigin = "50% 100%";
+  const burst = sparkBurst(root, 12, 3);
+  const folders = FOLDERS.map((F, f) => {
+    const e = el("div", "abs folder", root, folderSVG(F.color, F.glyph, 9) + `<div class="lab">${F.name}</div>`); e.style.zIndex = 120;
+    const b = el("div", "badge", e, "0"); F.x = 700 + f * 222; F.y = 790;
+    sfx(4.42 + f * 0.125, "pop", { n: f });
+    return { e, b, F };
+  });
+  const sorted = el("div", "abs big", root, 'sorted<span style="color:var(--gold)">.</span>'); sorted.style.fontSize = "168px"; sorted.style.zIndex = 130;
+  if (!WAKE) sfx(0.9, "rise", {});
+  sfx(4.0, "sparkle", {}); sfx(4.06, "levitate", {}); sfx(7.0, "chime", {}); sfx(7.62, "riser", { len: 0.4 });
+
+  scenes.at(-1).render = (t) => {
+    // left words: the count races to 1,284, then leaves when the wizard arrives
+    const u = prog(t, -0.35, 3.7), n = Math.round(1284 * u * u);
+    count.textContent = fmt(n);
+    const out = E.expoIn(prog(t, 3.92, 4.08));
+    put(kick, { x: 120 - out * 50, y: 318, o: 1 - out });
+    put(count, { x: 112 - out * 50, y: 362, o: 1 - out });
+    put(filesLab, { x: 120 - out * 50, y: 548, o: 1 - out });
+
+    // overwhelmed wizard rises out of the pile, trembles, and is gone at 4.0
+    if (!WAKE) {
+      const ru = spring(t - 0.9, 0.55, 14);
+      put(over, { x: 1080 + (t > 1.5 ? Math.sin(t * 47) * 2 : 0), y: 640 + (1 - ru) * 520, o: t < 4.0 && t > 0.9 ? 1 : 0 });
+    } else {
+      // asleep and breathing; squashed by the bonk; then awake under the pile, with a hop
+      const br = Math.sin(t * Math.PI), hit = t >= BONK && t < BONK + 0.08;
+      put(sleep, { x: SLEEP.x, y: SLEEP.y, sx: (1 - 0.006 * br) * (hit ? 1.05 : 1), sy: (1 + 0.014 * br) * (hit ? 0.9 : 1), o: t < BONK + 0.08 ? 1 : 0 });
+      zs.forEach(({ z, s0 }) => { const u = prog(t, s0, s0 + 1.2);
+        put(z, { x: 1305 - E.quintOut(u) * 90, y: 750 - E.quintOut(u) * 160, s: 0.5 + 0.7 * u, r: -12 + 20 * u, o: t < BONK && u > 0 && u < 1 ? Math.min(1, u / 0.12, (1 - u) / 0.35) : 0 }); });
+      const wu = spring(t - (BONK + 0.08), 0.45, 18), hop = Math.sin(Math.PI * prog(t, BONK + 0.08, BONK + 0.4)) * 90;
+      put(over, { x: 1080 + (t > BONK + 0.45 ? Math.sin(t * 47) * 2 : 0), y: 640 - hop, s: 0.92 + 0.08 * wu, o: t >= BONK + 0.08 && t < 4.0 ? 1 : 0 });
+      drawBurst(poof, t, 3.98, 1080 + 360, 640 + 190, 0.5);
+      const Bt = battle, inShow = t >= BT.show && t < BT.barsOut;
+      Bt.flash.style.opacity = (t >= BT.flash[0] && t < BT.flash[0] + 0.05) || (t >= BT.flash[1] && t < BT.flash[1] + 0.05) ? 1 : 0;
+      Bt.bars.forEach((d, k) => {
+        const side = k % 2 ? 1 : -1; let x = null;
+        if (t >= BT.barsIn && t < BT.show) x = side * 1920 * (1 - E.cubicIO(prog(t, BT.barsIn + k * 0.015, BT.barsIn + k * 0.015 + 0.09)));
+        else if (t >= BT.barsBack && t < BT.barsOut) x = side * 1920 * (1 - E.cubicIO(prog(t, BT.barsBack + k * 0.005, BT.barsBack + k * 0.005 + 0.06)));
+        else if (t >= BT.barsOut && t < BT.end) x = -side * 1920 * E.cubicIO(prog(t, BT.barsOut + k * 0.008, BT.barsOut + k * 0.008 + 0.09));
+        put(d, { x: x ?? 0, y: k * 90, o: x === null ? 0 : 1 });
+      });
+      Bt.scr.style.opacity = inShow ? 1 : 0;
+      if (inShow) {
+        const tau = t - BT.show, sl = spring(tau, 0.5, 20), sh = Math.exp(-tau * 8);
+        const hx = 150 + Math.sin(tau * 90) * 16 * sh, hy = 100 + Math.cos(tau * 77) * 12 * sh;
+        put(Bt.head, { x: hx, y: hy, s: 1.35 - 0.35 * sl });
+        put(Bt.lines, { x: 150 + 410 - 2600, y: 100 + 400 - 2600, r: tau * 16 });
+        const tu = prog(t, 2.75, 2.95);
+        put(Bt.ting, { x: hx + 112 * (820 / 340) - 31, y: hy + 182 * (820 / 340) - 31, s: Math.sin(Math.PI * tu) * 1.4, r: tu * 90, o: tu > 0 && tu < 1 ? 1 : 0 });
+        put(Bt.plate, { x: lerp(1960, 1140, E.quintOut(prog(t, 2.56, 2.86))), y: 110 });
+        put(Bt.box, { x: 120, y: 836 + (1 - E.quintOut(prog(t, 2.52, 2.72))) * 280 });
+        const n = Math.round(MSG.length * prog(t, BT.type[0], BT.type[1]));
+        const done = n >= MSG.length, blink = done && Math.floor((t - BT.type[1]) * 4) % 2 === 0;
+        Bt.box.innerHTML = esc(MSG.slice(0, n)) + (done ? `<span style="display:inline-block;margin-left:24px;vertical-align:-6px;opacity:${blink ? 1 : 0}">${pixSVG(["WWWWWWW", ".WWWWW.", "..WWW..", "...W..."], { W: "#1c1a30" }, 7)}</span>` : "");
+      }
+    }
+
+    // the wizard: pops in at 4.0, bobs
+    const wu = spring(t - 4.0, 0.5, 17);
+    put(wiz, { x: 96, y: 500 + (1 - wu) * 60 + bob(t, 5), s: t < 4 ? 0 : 0.7 + 0.3 * wu, o: t < 4 ? 0 : 1 });
+    drawBurst(burst, t, 4.02, 96 + 0.085 * 560, 500 + 0.13 * 493 + 30);
+
+    // tiles
+    const lev = E.quintOut(prog(t, 4.05, 4.6));
+    tiles.forEach((T, i) => {
+      let x = T.x, y = T.y, r = T.r, s = 1, o = 1;
+      if (T.bonk && t < T.land) {   // falls onto the hat, then ricochets onto the pile
+        const B = T.bonk;
+        if (t < BONK - 0.34) { T.e.style.opacity = 0; return; }
+        if (t < BONK) { const v = prog(t, BONK - 0.34, BONK); x = B.x; y = B.y - (1 - v * v) * 900; r = -20 * (1 - v); }
+        else { const u = prog(t, BONK, T.land); x = lerp(B.x, T.x, u); y = lerp(B.y, T.y, u) - Math.sin(Math.PI * u) * 170; r = lerp(0, T.r - 360, E.quintOut(u)); }
+      }
+      else if (t < T.land - 0.34) { T.e.style.opacity = 0; return; }
+      else if (t < T.land) { const v = prog(t, T.land - 0.34, T.land); y = T.y - (1 - v * v) * 900; r = T.r - (1 - v) * 40; }
+      else if (t >= T.land) { const k = t - T.land; y -= Math.abs(Math.sin(k * 16)) * 16 * Math.exp(-k * 9); r += Math.sin(k * 14) * 7 * Math.exp(-k * 7); }
+      y -= lev * 110 + (lev > 0 ? Math.sin((t * 1.6 + i * 0.37) * Math.PI) * 7 * lev : 0);
+      if (t >= T.dep) {
+        const v = prog(t, T.dep, T.arr), e = E.cubicIO(v), F = FOLDERS[T.f];
+        const x2 = F.x + 72 - 66, y2 = F.y + 10;
+        const mx = (x + x2) / 2, my = Math.min(y, y2) - 240;
+        x = (1 - e) * (1 - e) * x + 2 * (1 - e) * e * mx + e * e * x2;
+        y = (1 - e) * (1 - e) * y + 2 * (1 - e) * e * my + e * e * y2;
+        r = r * (1 - e) + e * (T.f % 2 ? 20 : -20); s = 1 - 0.62 * e; o = v >= 1 ? 0 : 1 - prog(v, 0.82, 1);
+      }
+      put(T.e, { x, y, r, s, o });
+    });
+
+    // folders pop up, bump as each file lands, count up
+    folders.forEach(({ e, b, F }, f) => {
+      const t0 = 4.42 + f * 0.125, pu = spring(t - t0, 0.45, 20);
+      const arr = perFolder[f]; let got = 0, roll = 0, last = -9; for (const a of arr) { if (t >= a) { got++; last = a; } roll += E.quintOut(prog(t, a, a + 0.3)); }
+      const bump = t - last < 0.4 ? Math.sin(Math.min(1, (t - last) / 0.3) * Math.PI) * 0.09 * Math.exp(-(t - last) * 4) : 0;
+      put(e, { x: F.x, y: F.y, sx: t < t0 ? 0 : pu * (1 + bump), sy: t < t0 ? 0 : pu * (1 + bump * 1.4), o: t < t0 ? 0 : 1 });
+      b.textContent = fmt(Math.round(F.total * roll / arr.length));
+    });
+
+    const su = spring(t - 7.0, 0.55, 18);
+    put(sorted, { x: 770, y: 250 + (1 - su) * 50, s: 0.85 + 0.15 * su, o: t < 7.0 ? 0 : 1 });
+  };
+}
+
+// =====================================================================================
+// B. title on the drop (8 - 10.5)
+// =====================================================================================
+const BANNER = String.raw`                   _    _  _
+ ___   ___   _ __ | |_ | |(_) _ __    __ _
+/ __| / _ \ | '__|| __|| || || '_ \  / _${"`"} |
+\__ \| (_) || |   | |_ | || || | | || (_| |
+|___/ \___/ |_|    \__||_||_||_| |_| \__, |
+                                     |___/`;
+function wordmark(parent, size) {   // "sortlıng" in a pixel face, the i's dot replaced by the hat's gold star
+  const e = el("div", "abs", parent); e.style.cssText += `font:700 ${size}px/1 "Pixelify Sans";letter-spacing:0.01em;color:var(--ink);white-space:nowrap;transform-origin:20% 60%;text-shadow:0 ${Math.round(size / 18)}px 0 #e0cfa8`;
+  const px = Math.max(3, Math.round(size / 26));
+  e.innerHTML = `sortl<span style="position:relative">\u0131<span style="position:absolute;left:50%;top:${(0.1 * size).toFixed(0)}px;transform:translateX(-50%)">${pixSVG(STAR, { W: "#f6c445", O: "#2a1a14" }, px)}</span></span>ng`;
+  return e;
+}
+{
+  const root = scene(8.0, 10.5, "cream");
+  const hero = img(A + "poses/sortling_idle.png", "abs pose", root, 640); hero.style.transformOrigin = "50% 100%";
+  const ban = wordmark(root, 190);
+  const tag = el("div", "abs", root, "a tiny wizard who sorts your<br>screenshots, downloads and documents ✨");
+  tag.style.cssText += "font:500 42px/1.25 Fredoka;color:var(--mutec);white-space:nowrap";
+  sfx(8.0, "slam", {}); sfx(8.5, "swish", {});
+  scenes.at(-1).render = (t) => {
+    const su = spring(t - 8.0, 0.6, 22);
+    put(ban, { x: 860, y: 300, s: 1.16 - 0.16 * su, o: clamp((t - 8.0) * 30) });
+    const hu = spring(t - 8.15, 0.55, 17);
+    put(hero, { x: 150, y: 250 + (1 - hu) * 70 + bob(t, 5), s: 0.82 + 0.18 * hu, o: t < 8.15 ? 0 : 1 });
+    put(tag, { x: 868, y: 560 }); wipe(tag, t, 8.5, 0.5);
+  };
+}
+
+// =====================================================================================
+// C-F. the terminal (10.5 - 26)
+// =====================================================================================
+const WIDE = new Set(["⚡", "🐢", "✨"]), NARROW = new Set(["❯", "★", "⌂", "☁", "⚙", "✓", "↑", "↓", "·", "…", "█"]);
+function segHTML(text, cls) {
+  let out = "", run = "";
+  const flush = () => { if (run) { out += esc(run); run = ""; } };
+  for (const ch of text) {
+    if (WIDE.has(ch)) { flush(); out += `<span class="w2">${ch}</span>`; }
+    else if (NARROW.has(ch)) { flush(); out += `<span class="w1">${ch}</span>`; }
+    else run += ch;
+  }
+  flush(); return cls ? `<span class="${cls}">${out}</span>` : out;
+}
+const cw = (ch) => (WIDE.has(ch) ? 2 : 1);
+// wrap a line (segments) at `cols`
+function wrap(segs, cols) {
+  const lines = [[]]; let col = 0;
+  for (const [text, cls] of segs) {
+    let buf = "";
+    for (const ch of text) {
+      const w = cw(ch);
+      if (col + w > cols) { if (buf) lines.at(-1).push([buf, cls]); buf = ""; lines.push([]); col = 0; }
+      buf += ch; col += w;
+    }
+    if (buf) lines.at(-1).push([buf, cls]);
+  }
+  return lines;
+}
+const typed = (s, t, t0, t1) => s.slice(0, Math.round(s.length * prog(t, t0, t1)));
+const PROMPT = [["~ ", "c"], ["❯ ", "p"]];
+const CURL = "curl -O https://raw.githubusercontent.com/carteakey/sortling/main/sortling.py";
+const RUN = "python3 sortling.py";
+const CURL_OUT = ["  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current",
+                  "                                 Dload  Upload   Total   Spent    Left  Speed",
+                  "100  152k  100  152k    0     0   871k      0 --:--:-- --:--:-- --:--:--  873k"];
+const ROOT = "/Users/you/Downloads";
+// typing: the curl line is pasted, the run command typed; Enter on the beat
+sfx(10.62, "paste", {}); sfx(11.0, "enter", {});
+for (let i = 0; i < RUN.length; i++) sfx(11.35 + (i + 1) * (0.47 / RUN.length), "key", { i });
+sfx(12.0, "enter", {});
+// sortling's _fit: cut to `width` characters with an ellipsis (len() counts code points)
+const fitw = (text, width) => { const c = [...text]; return c.length <= width ? text : c.slice(0, Math.max(1, width - 1)).join("") + "…"; };
+let COLS = 80;
+function menu(title, opts, cur, help = "↑/↓ move · enter select · type to filter") {
+  const width = Math.max(30, COLS - 4);
+  const L = [[[fitw(title, width), "b"]]];
+  opts.forEach((o, i) => L.push(i === cur ? [[" ❯ ", "c"], [fitw(o[0], width - 4), "cb"]] : [["   " + fitw(o[0], width - 4), ""]]));
+  if (opts.some((o) => o[1])) { L.push([]); L.push([["   " + fitw(opts[cur][1] || "", width - 3), "w"]]); }
+  L.push([["   " + help, "d"]]);
+  return L;
+}
+const M1 = { title: "What do you want to tidy?", opts: [["Screenshots   212 images, 0 PDFs", `${ROOT.replace("Downloads", "Desktop")} · images only`],
+  ["Downloads     846 images, 212 PDFs, 131 documents, 95 other files", ROOT],
+  ["Desktop       38 images, 4 PDFs, 6 documents, 11 other files", ROOT.replace("Downloads", "Desktop")],
+  ["Another folder...", "type a path; Tab completes"]] };
+const M2 = { title: "How should files be sorted?", opts: [["default", "docs/<category>, screenshots/<topic>, photos/<category>, memes/"],
+  ["photos", "camera rolls and WhatsApp dumps: photos/<category>, memes/, screenshots/, docs/"],
+  ["create your own...", "name your folders and say what goes in each"]] };
+const M3 = { title: "Which model?", opts: [
+  ["★ local-d3               ⚡ fast      ⌂ local", "vLLM-SR d3-flash via llama-swap · decision model: one quick pass per file, real probabilities"],
+  ["  local-clef             ⚡ fast      ⌂ local", "Cloudflare Clef-Flash via llama-swap (faster on images) · decision model: one quick pass per file, real probabilities"],
+  ["  jev                    ⚡ fast      ☁ hosted  text only", "TypeSafe Jev (hosted, text only) · decision model: one quick pass per file, real probabilities"],
+  ["  local-llm              🐢 thorough  ⌂ local", "any chat model on llama-swap / Ollama / LM Studio · chat model: explains each file; slower"],
+  ["  openai                 🐢 thorough  ☁ hosted", "OpenAI or any hosted OpenAI-compatible API · chat model: explains each file; slower"],
+  ["  hybrid-local           ⚡🐢 hybrid", "local-d3 first, local-llm re-checks unsure files · fast on everything, thorough only on the files fast is unsure about"],
+  ["  ⚙ set up models...", "add a model, test one, change the default"]] };
+// cursor moves: [time, index]; enter at the end
+const MENUS = [
+  { m: M1, open: 13.0, moves: [[13.0, 0], [13.5, 1]], enter: 14.0 },
+  { m: M2, open: 14.25, moves: [[14.25, 0], [14.62, 1], [14.81, 2], [15.12, 1], [15.25, 0]], enter: 15.5 },
+  { m: M3, open: 15.75, moves: [[15.75, 0], [16.12, 1], [16.31, 2], [16.5, 3], [16.81, 2], [16.94, 1], [17.06, 0]], enter: 17.25 },
+];
+MENUS.forEach((M) => { M.moves.slice(1).forEach(([t]) => sfx(t, "tick", {})); sfx(M.enter, "select", {}); });
+// the face
+const FACES = ["angry", "confused", "content", "cool", "crying", "dizzy", "happy", "love", "nerd", "sad", "searching", "sleepy", "smile", "starstruck", "surprised", "wink"];
+const REACT = [
+  { t: 18.0, card: "cat", file: "IMG_2219.jpg", dest: "memes/", mood: "cool", cap: "a meme, keeping it in memes/", f: "memes" },
+  { t: 19.0, card: "dog", file: "IMG_4021.jpg", dest: "photos/pets/", mood: "love", cap: "aww", f: "photos" },
+  { t: 20.0, card: "invoice", file: "invoice_0423 (1).pdf", dest: "_duplicates/", mood: "nerd", cap: "seen this one before", f: "_duplicates" },
+  { t: 21.0, card: "receipt", file: "IMG_7781.jpg", dest: "docs/finance/", mood: "searching", cap: "a record, filing it with the docs", f: "docs" },
+  { t: 22.0, card: "scan", file: "scan_0001.pdf", dest: "_review/", mood: "confused", cap: "hmm, not sure -> _review", f: "_review" },
+  { t: 23.0, card: "pocket", file: "IMG_0001.jpg", dest: "_delete/", mood: "surprised", cap: "yikes, junk -> _delete", f: "_delete" },
+];
+REACT.forEach((r) => { sfx(r.t - 0.4, "swish", { soft: 1 }); sfx(r.t, "react", { mood: r.mood }); });
+function faceAt(t) {
+  for (const r of REACT) if (t >= r.t && t < r.t + 0.9) return { name: r.mood, mirror: false, react: r };
+  const tick = Math.floor((t - 17.5) / 0.35), beat = ((tick % 16) + 16) % 16;   // FaceBar._frame: glance, blink, peer through the magnifier
+  if (beat === 7) return { name: "content", mirror: false };
+  if (beat >= 11 && beat <= 13) return { name: "searching", mirror: beat === 12 };
+  return { name: "smile", mirror: beat >= 3 && beat <= 5 };
+}
+const TALLY0 = { screenshots: 141, photos: 92, docs: 70, memes: 53 };
+function faceLines(t) {
+  const total = 1284, done = Math.min(total, Math.round(lerp(412, 1268, prog(t, 17.5, 23.5))));
+  const W_ = 20, filled = Math.floor(W_ * done / total), pct = (done / total * 100).toFixed(1).padStart(5);
+  const cur = REACT.filter((r) => t >= r.t - 0.1).at(-1);
+  const fc = faceAt(t);
+  const tally = { ...TALLY0 }; const g = (k) => Math.round(lerp(TALLY0[k], TALLY0[k] * 2.9, prog(t, 17.5, 23.5)));
+  for (const k in tally) tally[k] = g(k);
+  const tl = Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join("  ");
+  const side = { 2: [[`Classify [${"#".repeat(filled)}${"-".repeat(W_ - filled)}] ${done}/${total} ${pct}%`, ""]],
+                 4: [[cur ? cur.file : "IMG_3315.png", ""]], 6: fc.react ? [[fc.react.cap, "d"]] : [], 8: [[tl, "d"]] };
+  return { face: fc, rows: 12, side };
+}
+const PLAN = [["docs/finance/", 64], ["docs/learning/", 41], ["docs/legal/", 9], ["docs/medical/", 12], ["docs/personal/", 23], ["docs/travel/", 37], ["docs/work/", 26],
+  ["files/archives/", 41], ["files/audio/", 11], ["files/ebooks/", 17], ["files/installers/", 58], ["files/video/", 19], ["memes/", 157],
+  ["photos/events/", 31], ["photos/food/", 44], ["photos/people/", 62], ["photos/pets/", 87], ["photos/places/", 50],
+  ["screenshots/apps/", 38], ["screenshots/chats/", 71], ["screenshots/code/", 126], ["screenshots/maps/", 14], ["screenshots/media/", 29], ["screenshots/other/", 33],
+  ["screenshots/reading/", 52], ["screenshots/shopping/", 23], ["screenshots/social/", 45], ["_delete/", 38], ["_duplicates/", 19], ["_review/", 7]];
+if (PLAN.reduce((s, p) => s + p[1], 0) !== 1284) throw new Error("plan does not add up");
+const MANI = `${ROOT}/_sortling/sortling_manifest_20261014_205114.json`, MANI2 = `${ROOT}/_sortling/sortling_manifest_20261014_205131.json`;
+for (let k = 0; k < 6; k++) sfx(23.5 + k * 0.045, "print", {});
+sfx(24.5, "key", {}); sfx(24.62, "enter", {}); sfx(25.0, "success", {});
+
+// the transcript at time t: everything printed so far, as line items
+function transcript(t) {
+  const L = []; const line = (segs) => L.push({ segs });
+  if (t >= 10.5 && t < 13.0) {
+    const cmd = typed(CURL, t, 10.62, 10.92);
+    line([...PROMPT, [cmd, ""], ...(t < 11.0 ? [["█", "cursor"]] : [])]);
+  }
+  if (t >= 11.06 && t < 13.0) CURL_OUT.forEach((s, i) => { if (t >= 11.06 + i * 0.05) line([[s, ""]]); });
+  if (t >= 11.25) line([...PROMPT, [typed(RUN, t, 11.35, 11.82), ""], ...(t < 12.0 ? [["█", "cursor"]] : [])]);
+  if (t >= 12.0) {
+    BANNER.split("\n").forEach((s) => line([[s, "c"]]));
+    line([["  a tiny wizard who sorts your screenshots, downloads and documents ✨  v0.3.0", "d"]]); line([]);
+  }
+  for (const M of MENUS) {
+    if (t < M.open) break;
+    let cur = 0; for (const [mt, i] of M.moves) if (t >= mt) cur = i;
+    if (t < M.enter) menu(M.m.title, M.m.opts, cur).forEach((s) => line(s));
+    else { line([[M.m.title, "b"], [" ", ""], [fitw(M.m.opts[cur][0], Math.max(30, COLS - 4) - M.m.title.length - 2), "c"]]); line([]); }
+  }
+  if (t >= 17.5 && t < 23.5) L.push(faceLines(t));
+  if (t >= 23.5) {
+    L.push(faceLines(23.499));
+    const shown = Math.floor((t - 23.5) / (1 / 60) * 2);   // two lines a frame
+    const plan = [[], [[`Plan for 1284 files in ${ROOT}:`, "b"]], ...PLAN.map(([f, n]) => [[`  ${String(n).padStart(4)}  -> ${f}`, ""]]), [], [[`  details: ${MANI}`, ""]], []];
+    plan.slice(0, shown).forEach((s) => line(s));
+    if (shown >= plan.length) {
+      const ans = t >= 24.5 ? "y" : "";
+      line([["Move the files now (y/N): ", ""], [ans, ""], ...(t < 24.62 ? [["█", "cursor"]] : [])]);
+    }
+    if (t >= 25.0) { line([]); line([["✓ moved 1284 files", "b"]]); line([["  undo with: ", ""], [`python3 sortling.py --undo '${MANI2}'`, "hl"]]); }
+  }
+  return L;
+}
+const TFONT = (t) => (t < 13.0 ? 20 : 22);
+const faceImgs = {};
+{
+  const root = scene(10.5, 26.0, "dots");
+  const term = el("div", "abs", root); term.id = "term";
+  el("div", "bar", term, `<i></i>sortling — ~/Downloads`);
+  const body = el("div", "body", term), lines = el("div", "lines", body);
+  // left words
+  const cC = el("div", "abs", root); const cWords = maskLines(cC, ["One", "Python", "file."], "big"); cC.style.fontSize = "100px"; put(cC, { x: 120, y: 300 });
+  const cSub = el("div", "abs mono", root, "standard library only<br>nothing to install"); cSub.style.cssText += "font-size:26px;line-height:1.5;color:var(--mute)";
+  const steps = ["What to tidy", "How to sort", "Which model"].map((s, i) => {
+    const e = el("div", "abs", root, `<span style="font:400 30px Silkscreen;color:var(--gold);display:inline-block;width:58px;vertical-align:8px">${i + 1}</span><span class="big" style="font-size:66px">${s}</span>`);
+    return e;
+  });
+  const marker = el("div", "abs", root); marker.style.cssText += "width:10px;height:66px;background:var(--gold)";
+  const stepDesc = ["screenshots, Downloads, Desktop<br>or any folder", "built-in layouts, or your own<br>folders, one line each", "local or hosted · fast, thorough<br>or both · hosted ones ask first"]
+    .map((s) => { const e = el("div", "abs mono", root, s); e.style.cssText += "font-size:25px;line-height:1.5;color:var(--mute)"; return e; });
+  // face scene, left: the file the wizard is looking at
+  const eKick = el("div", "abs kick", root, "it looks at every file");
+  const cards = REACT.map((r, i) => {
+    let e;
+    if (r.card === "invoice") {
+      e = el("div", "abs", root); e.style.width = "380px"; e.style.height = "400px";
+      const inv = () => `<h4>INVOICE</h4><div class="r" style="width:60%"></div><div class="r"></div><div class="r" style="width:80%"></div><div class="r" style="width:70%"></div><div class="r" style="width:50%"></div><div class="t"><span>total</span><span>$240.00</span></div>`;
+      const a = el("div", "invoice", e, inv()); a.style.left = "64px"; a.style.top = "0px"; a.style.transform = "rotate(5deg)"; a.style.boxShadow = "0 10px 0 var(--shadow)";
+      const b = el("div", "invoice", e, inv()); b.style.left = "16px"; b.style.top = "26px"; b.style.boxShadow = "0 10px 0 var(--shadow)";
+    } else {
+      e = el("div", "abs card", root); img(`media/${r.card}.jpg`, "", e);
+      if (r.card === "cat") { const a = el("div", "meme", e, "1,284 files in downloads"); a.style.top = "26px"; const b = el("div", "meme", e, "it's fine"); b.style.bottom = "30px"; }
+    }
+    e.style.transformOrigin = "50% 50%";
+    const fn = el("div", "abs mono", root, esc(r.file)); fn.style.cssText += "font-size:24px;color:var(--mute);white-space:nowrap";
+    const ds = el("div", "abs big", root, `<span style="color:var(--gold)">→</span> ${esc(r.dest)}`); ds.style.fontSize = "64px";
+    return { e, fn, ds, r, rot: i % 2 ? 3 : -3 };
+  });
+  // dry run, left
+  const fWords = maskLines((() => { const d = el("div", "abs", root); d.style.fontSize = "84px"; put(d, { x: 120, y: 300 }); return d; })(), ["Nothing moves", "until you", "say yes."], "big");
+  const fSub = el("div", "abs mono", root, `<span style="color:var(--gold)">↩</span> every run can<br>&nbsp;&nbsp;be undone`); fSub.style.cssText += "font-size:30px;line-height:1.5;color:var(--cream)";
+  REACT.forEach((r) => (faceImgs[r.mood] = 1));
+
+  let lastKey = "";
+  scenes.at(-1).render = (t) => {
+    // terminal: settles in at 10.5
+    const tu = E.quintOut(prog(t, 10.5, 10.9));
+    put(term, { x: 680, y: 110 + (1 - tu) * 30, s: (1.02 - 0.02 * tu) * (1 + 0.025 * E.sineIO(prog(t, 10.9, 26.0))), o: clamp((t - 10.5) * 20) });
+    const fs = TFONT(t), lh = Math.round(fs * 1.42 * 100) / 100, cols = Math.floor(1056 / (fs * 0.6));
+    COLS = cols; const items = transcript(t);
+    let html = "", rows = 0;
+    for (const it of items) {
+      if (it.face) {
+        const ih = Math.round(it.rows * lh * 0.8), iw = Math.round(ih * 340 / 280), left = fs * 0.6 * 2, sideX = left + iw + fs * 0.6 * 3;
+        const fc = it.face, pop = fc.react ? spring(t - fc.react.t, 0.42, 26) : 1, sc = fc.react ? 1 + (1 - pop) * -0.25 : 1;
+        html += `<div class="faceblk" style="height:${it.rows * lh}px"><img src="${A}faces/head-${fc.name}.png" style="left:${left}px;top:${((it.rows * lh - ih) / 2).toFixed(1)}px;width:${iw}px;height:${ih}px;transform:scale(${fc.mirror ? -sc : sc},${sc});transform-origin:50% 60%">`;
+        for (const r in it.side) html += `<div class="side" style="left:${sideX}px;top:${r * lh}px;line-height:${lh}px">${it.side[r].map(([s, c]) => segHTML(s, c)).join("")}</div>`;
+        html += `</div>`; rows += it.rows;
+      } else {
+        for (const vl of wrap(it.segs, cols)) {
+          html += `<span class="ln">${vl.map(([s, c]) => (c === "cursor" ? (Math.floor(t * 2.5) % 2 === 0 || t < 12.0 ? `<span class="cur"></span>` : " ") : segHTML(s, c))).join("") || " "}</span>`;
+          rows += 1;
+        }
+      }
+    }
+    const avail = 860 - 80 - 26, top = Math.min(0, avail - rows * lh);
+    const key = fs + "|" + top + "|" + html;
+    if (key !== lastKey) { lines.style.fontSize = fs + "px"; lines.style.setProperty("--lh", lh + "px"); lines.style.top = top + "px"; lines.innerHTML = html; lastKey = key; }
+    const hl = lines.querySelectorAll(".hl"); hl.forEach((h) => h.style.setProperty("--hl", (E.expoOut(prog(t, 25.15, 25.6)) * 100).toFixed(1) + "%"));
+
+    // C: one python file
+    const inC = t < 13.0;
+    cC.style.opacity = inC ? 1 : 0; revealLines(cWords, t, 10.5);
+    put(cSub, { x: 122, y: 640, o: inC ? 1 : 0 }); wipe(cSub, t, 10.75, 0.45);
+    // D: three questions
+    const inD = t >= 13.0 && t < 17.5;
+    const act = t < 14.25 ? 0 : t < 15.75 ? 1 : 2;
+    steps.forEach((e, i) => { put(e, { x: 120, y: 290 + i * 118, o: inD ? 1 : 0 }); e.lastChild.style.color = i === act ? "var(--cream)" : "var(--dim)"; });
+    const my = 290 + 6 + 118 * (act === 0 ? 0 : act === 1 ? E.quartIO(prog(t, 14.25, 14.5)) : 1 + E.quartIO(prog(t, 15.75, 16.0)));
+    put(marker, { x: 92, y: my, o: inD ? E.expoOut(prog(t, 13.0, 13.2)) : 0 });
+    stepDesc.forEach((e, i) => put(e, { x: 122, y: 680, o: inD && i === act ? 1 : 0 }));
+    // E: the face
+    const inE = t >= 17.5 && t < 23.5;
+    put(eKick, { x: 122, y: 160, o: inE ? 1 : 0 }); wipe(eKick, t, 17.5, 0.4);
+    cards.forEach(({ e, fn, ds, r, rot }, i) => {
+      const a = r.t - 0.4, b = r.t + 0.55;
+      if (!inE || t < a || t > b + 0.2) { e.style.opacity = 0; fn.style.opacity = 0; ds.style.opacity = 0; return; }
+      const ui = E.quintOut(prog(t, a, a + 0.32)), uo = E.expoIn(prog(t, b, b + 0.18));
+      put(e, { x: lerp(-520, 150, ui) + uo * 640, y: 230 + uo * 120, r: lerp(-14, rot, ui) + uo * 10, s: 1 - uo * 0.45, o: 1 - uo });
+      put(fn, { x: 152, y: 650, o: (t >= a + 0.1 ? 1 : 0) * (1 - uo) });
+      put(ds, { x: 148, y: 712, o: (t >= r.t ? 1 : 0) * (t < b ? 1 : 0) });
+    });
+    // F: dry run
+    const inF = t >= 23.5;
+    fWords[0].parentElement.parentElement.style.opacity = inF ? 1 : 0; revealLines(fWords, t, 23.5);
+    put(fSub, { x: 122, y: 640, o: inF ? 1 : 0 }); wipe(fSub, t, 25.0, 0.45);
+  };
+}
+
+// =====================================================================================
+// G. fast, thorough, or both (26 - 28.5)
+// =====================================================================================
+{
+  const root = scene(26.0, 28.5, "dots");
+  const head = el("div", "abs"); root.appendChild(head); head.style.fontSize = "92px"; const hw = maskLines(head, ["Fast, thorough, or both."], "big");
+  const MODES = [["⚡", "fast", "real probabilities"], ["🐢", "thorough", "explains each file"], ["⚡🐢", "hybrid", "a second look<br>when unsure"]];
+  const cards = MODES.map(([e, ti, s], i) => { const c = el("div", "abs mode", root, `<div class="e">${e}</div><div class="t">${ti}</div><div class="s">${s}</div>`); c.style.transformOrigin = "50% 100%"; return c; });
+  [26.25, 26.5, 26.75].forEach((t, i) => sfx(t, "card", { n: i }));
+  scenes.at(-1).render = (t) => {
+    put(head, { x: 120, y: 150 }); revealLines(hw, t, 26.0);
+    cards.forEach((c, i) => { const t0 = 26.25 + i * 0.25, u = spring(t - t0, 0.6, 18); put(c, { x: 120 + i * 580, y: 400 + (1 - u) * 90, s: 0.92 + 0.08 * u, o: t < t0 ? 0 : clamp((t - t0) * 20) }); });
+  };
+}
+
+// =====================================================================================
+// H. all sorted! (28.5 - 30)
+// =====================================================================================
+{
+  const root = scene(28.5, 30.0, "dots");
+  const words = el("div", "abs"); root.appendChild(words); words.style.fontSize = "176px";
+  const ww = maskLines(words, ["all", 'sorted<span style="color:var(--gold)">!</span>'], "big");
+  const pose = img(A + "poses/sortling_success.png", "abs pose", root, 980); pose.style.transformOrigin = "40% 100%";
+  const burst = sparkBurst(root, 12, 11);
+  sfx(28.5, "success", { big: 1 }); sfx(29.62, "riser", { len: 0.38 });
+  scenes.at(-1).render = (t) => {
+    const u = spring(t - 28.5, 0.5, 17);
+    put(pose, { x: 820, y: 330 + (1 - u) * 80 + bob(t, 5), s: 0.8 + 0.2 * u, o: 1 });
+    put(words, { x: 120, y: 330 }); revealLines(ww, t, 28.62, 0.08);
+    drawBurst(burst, t, 28.72, 820 + 0.33 * 980, 330 + 0.45 * 600, 0.6);
+  };
+}
+
+// =====================================================================================
+// I. end card on the final chord (30 - 34)
+// =====================================================================================
+{
+  const root = scene(30.0, TOTAL + 1, "cream");
+  const hero = img(A + "poses/sortling_idle.png", "abs pose", root, 600); hero.style.transformOrigin = "50% 100%";
+  const ban = wordmark(root, 160);
+  const tag = el("div", "abs", root, "a tiny wizard who sorts your<br>screenshots, downloads and documents");
+  tag.style.cssText += "font:500 40px/1.28 Fredoka;color:var(--mutec);white-space:nowrap";
+  const pill = el("div", "abs pill", root, `${esc(CURL)}\n<span style="color:var(--cyan)">python3 sortling.py</span>`);
+  const gh = el("div", "abs big", root, `<span style="display:inline-block;vertical-align:-4px;margin-right:18px">${pixSVG(STAR, { W: "#f6c445" }, 5)}</span>github.com/carteakey/sortling`);
+  gh.style.cssText += "font-size:48px;color:var(--ink)";
+  sfx(30.0, "slam", { end: 1 }); sfx(30.02, "shimmer", { len: 3.6 });
+  scenes.at(-1).render = (t) => {
+    const su = spring(t - 30.0, 0.6, 22);
+    put(ban, { x: 820, y: 230, s: 1.14 - 0.14 * su, o: clamp((t - 30.0) * 30) });
+    const hu = spring(t - 30.15, 0.55, 17);
+    put(hero, { x: 130, y: 270 + (1 - hu) * 70 + bob(t, 5), s: 0.82 + 0.18 * hu, o: t < 30.15 ? 0 : 1 });
+    put(tag, { x: 826, y: 450 }); wipe(tag, t, 30.3, 0.5);
+    const pu = E.quintOut(prog(t, 30.55, 30.95));
+    put(pill, { x: 820, y: 640 + (1 - pu) * 24, o: pu });
+    put(gh, { x: 822, y: 840, o: E.quintOut(prog(t, 30.8, 31.1)) });
+  };
+}
+
+// ---------- seek ----------
+function render(t) {
+  for (const s of scenes) {
+    const on = t >= s.a && t < s.b;
+    s.root.style.display = on ? "block" : "none";
+    if (on) s.render(t);
+  }
+  const p1 = prog(t, 7.75, 8.0), p2 = prog(t, 29.75, 30.0);
+  if (t >= 7.75 && t < 8.0) drawDissolve(p1, "#f6ecd6");
+  else if (t >= 29.75 && t < 30.0) drawDissolve(p2, "#f6ecd6");
+  else drawDissolve(0);
+}
+SFX.sort((a, b) => a.t - b.t);
+window.__TOTAL_DURATION__ = TOTAL; window.__FPS__ = FPS; window.__SFX__ = SFX;
+window.__seek = (t) => render(t);
+// every image decoded before the first frame
+const preload = [...FACES.map((f) => `${A}faces/head-${f}.png`)].map((src) => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); });
+window.__ready = Promise.all([document.fonts.ready, ...preload, ...[...document.images].map((i) => i.decode().catch(() => {}))]);
+
+// ---------- live preview ----------
+const wrapEl = document.getElementById("wrap");
+function fit() { const s = CAPTURE ? 1 : Math.min(innerWidth / W, (innerHeight - 44) / H); wrapEl.style.transform = `scale(${s})`; }
+addEventListener("resize", fit); fit();
+if (!CAPTURE) {
+  const q = new URLSearchParams(location.search);
+  const ctl = el("div", "", document.body); ctl.id = "ctl";
+  ctl.innerHTML = `<button id="pp">play</button><input id="sc" type="range" min="0" max="${TOTAL}" step="0.0166" value="0"><span id="tc">0.00</span>`;
+  const audio = new Audio(q.get("audio") || "build/mix.wav"); let playing = false;
+  const sc = document.getElementById("sc"), tc = document.getElementById("tc"), pp = document.getElementById("pp");
+  let t = parseFloat(q.get("t") || "0"); sc.value = t;
+  const show = () => { render(t); sc.value = t; tc.textContent = t.toFixed(2); };
+  pp.onclick = () => { playing = !playing; pp.textContent = playing ? "pause" : "play"; if (playing) { audio.currentTime = t; audio.play().catch(() => {}); } else audio.pause(); };
+  sc.oninput = () => { t = parseFloat(sc.value); audio.currentTime = t; show(); };
+  let last = performance.now();
+  (function loop(now) { if (playing) { t = audio.readyState >= 2 && !audio.paused ? audio.currentTime : t + (now - last) / 1000; if (t >= TOTAL) { playing = false; pp.textContent = "play"; t = TOTAL; } } last = now; show(); requestAnimationFrame(loop); })(last);
+}
+</script>
+</body>
+</html>

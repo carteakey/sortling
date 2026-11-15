@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Trailer source.** The trailer's source moved back into `trailer/` from the private notes repository. The finished cut remains `assets/trailer.mp4`.
+
 ## 0.3.0 (2026-10-12)
 
 Sorts every file type, reads PDFs with nothing installed, and is more accurate on real
