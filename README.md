@@ -15,8 +15,38 @@ Tidy screenshots, downloads and documents with decision models. It's one Python 
 using only the standard library: download it and run it.
 
 ```bash
-curl -O https://raw.githubusercontent.com/carteakey/sortling/main/sortling.py
-python3 sortling.py
+pipx install sortling        # or: pip install sortling
+sortling                     # the wizard; nothing moves until you say yes
+```
+
+Quickstart from the command line:
+
+```bash
+sortling --root ~/Downloads                                  # dry run (default): writes a plan, moves nothing
+less ~/Downloads/_sortling/sortling_manifest_<stamp>.csv     # review the plan
+sortling --root ~/Downloads --apply                          # move the files
+sortling --undo ~/Downloads/_sortling/sortling_manifest_<stamp>.json   # put everything back
+```
+
+Prefer no install? It's one standard-library file:
+`curl -O https://raw.githubusercontent.com/carteakey/sortling/main/sortling.py && python3 sortling.py`
+
+## Models
+
+With no `--backend`, sortling picks a model for you, in this order:
+
+1. **Ollama** on `localhost:11434`: uses the first model it lists (`ollama pull` a vision
+   model such as `qwen2.5vl` if you want images read).
+2. **OpenAI**: if `OPENAI_API_KEY` is set (file text and images are uploaded; `gpt-4o-mini`).
+3. **Neither**: sorts by file extension and filename keywords only, and prints a one-line
+   notice. Force this any time with `--disable-llm`.
+
+Choose explicitly with `--backend <name>` (see `--list-backends`), `SORTLING_BACKEND`, or
+`default_backend` in your config. If a model is configured but refused the connection,
+the run still finishes on filename keywords and says so:
+
+```
+PRECHECK: fallback:local-d3-unavailable:<connection refused>
 ```
 
 Run with no arguments and the wizard greets you, then asks three things. The menus

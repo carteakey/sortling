@@ -760,6 +760,7 @@ def load_config(path: Path) -> dict:
     if path.exists():
         user = json.loads(path.read_text(encoding="utf-8"))
         cfg["default_backend"] = user.get("default_backend", cfg["default_backend"])
+        cfg["_default_is_explicit"] = "default_backend" in user
         # user entries replace built-in ones of the same name; hidden ones are dropped
         cfg["backends"].update(user.get("backends", {}))
         cfg["profiles"].update(user.get("profiles", {}))
@@ -3243,8 +3244,38 @@ def threshold_flags(args: argparse.Namespace) -> dict:
     return {k: getattr(args, k, None) for k in THRESHOLD_KEYS}
 
 
+def _http_json(url: str, timeout: float = 1.5) -> Optional[dict]:
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def autodetect_backend(cfg: dict) -> Optional[str]:
+    """For a first run with no backend chosen: a local Ollama, then OPENAI_API_KEY, else None.
+    Registers the backend in cfg and returns its name."""
+    models = _http_json("http://localhost:11434/v1/models")
+    ids = [m.get("id", "") for m in (models or {}).get("data", []) if "embed" not in m.get("id", "")]
+    if ids:
+        cfg["backends"]["ollama"] = {
+            "type": "openai", "label": "Ollama on localhost (auto-detected)",
+            "url": "http://localhost:11434/v1", "model": ids[0], "api_key_env": "",
+        }
+        return "ollama"
+    if os.environ.get("OPENAI_API_KEY"):
+        cfg["backends"]["openai"]["model"] = "gpt-4o-mini"
+        return "openai"
+    return None
+
+
+def backend_is_explicit(args: argparse.Namespace, cfg: dict) -> bool:
+    """--backend, $SORTLING_BACKEND or a default_backend in the user's config file."""
+    return bool(args.backend or args.url or os.environ.get("SORTLING_BACKEND") or cfg.get("_default_is_explicit"))
+
+
 def resolve_backends(args: argparse.Namespace, cfg: dict) -> Tuple[Backend, Optional[Backend]]:
-    name = args.backend or cfg.get("default_backend", "")
+    name = args.backend or os.environ.get("SORTLING_BACKEND") or cfg.get("default_backend", "")
     return make_backends(name, cfg, url=args.url, second=args.second_pass)
 
 
@@ -3306,6 +3337,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             mark = "*" if n == cfg.get("default_backend") else " "
             print(f"{mark} {describe_entry(n, cfg)}")
         return 0
+
+    if not args.disable_llm and not args.list_backends and not backend_is_explicit(args, cfg):
+        found = autodetect_backend(cfg)
+        if found:
+            cfg["default_backend"] = args.backend = found
+            print(f"using {found} (auto-detected); choose another with --backend", file=sys.stderr)
+        elif not (args.interactive or (not args.root and not args.json and sys.stdin.isatty() and sys.stdout.isatty())):
+            args.disable_llm = True
+            print("no model found: sorting by file extension and filename only. For better results run "
+                  "Ollama (localhost:11434), set OPENAI_API_KEY, or see --setup.", file=sys.stderr)
 
     if args.interactive or (not args.root and not args.json and sys.stdin.isatty() and sys.stdout.isatty()):
         try:

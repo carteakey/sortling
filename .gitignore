@@ -7,3 +7,7 @@ tests/fixtures/
 temp/
 tests/fixtures-local/
 tests/expected.local.json
+dist/
+build/
+*.egg-info/
+.pytest_cache/

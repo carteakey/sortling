@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Ready for PyPI / pipx.** MIT `LICENSE`, author, keywords, classifiers and project URLs in `pyproject.toml`; README leads with `pipx install sortling`.
+- **Works out of the box.** With no `--backend`, `SORTLING_BACKEND` or `default_backend` in your config, sortling uses a local Ollama (`localhost:11434`), then `OPENAI_API_KEY`, and otherwise sorts by extension only (as `--disable-llm`) with a one-line notice on stderr. Named backends such as `local-d3` still work via `--backend`, `SORTLING_BACKEND` or your config.
+- **Safety tests and CI.** `tests/test_safety.py` (dry run moves nothing, apply and undo round-trip, collisions get " (2)") and a GitHub Actions workflow that builds, installs the wheel and smoke-tests it on Python 3.9 and 3.12.
 - **Trailer source.** The trailer's source moved back into `trailer/` from the private notes repository. The finished cut remains `assets/trailer.mp4`.
 
 ## 0.3.0 (2026-10-12)
