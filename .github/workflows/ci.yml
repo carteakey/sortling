@@ -1,0 +1,27 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install build pytest
+      - run: python -m build
+      - name: Install the wheel and smoke test
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+          "$RUNNER_TEMP/venv/bin/sortling" --version
+          mkdir "$RUNNER_TEMP/smoke" && touch "$RUNNER_TEMP/smoke/a.zip"
+          "$RUNNER_TEMP/venv/bin/sortling" --root "$RUNNER_TEMP/smoke" --disable-llm --no-progress
+          test -f "$RUNNER_TEMP/smoke/a.zip"
+      - run: python -m pytest tests/test_safety.py -q
